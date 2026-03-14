@@ -10,10 +10,10 @@ import { User } from './user.entity';
 export class UserService {
   constructor(
     @Inject(REPOSITORY.USER)
-    private userRepository: Repository<User>,
+    private readonly userRepository: Repository<User>,
 
     @Inject(REPOSITORY.PERMISSION)
-    private permissionRepository: Repository<Permission>,
+    private readonly permissionRepository: Repository<Permission>,
   ) {}
 
   async getRefreshToken(userId: number): Promise<string | null | undefined> {

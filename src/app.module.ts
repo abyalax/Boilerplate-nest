@@ -9,17 +9,24 @@ import { AuthModule } from './modules/auth/auth.module';
 import { ProductModule } from './modules/product/product.module';
 import { UserModule } from './modules/user/user.module';
 
+const gracefulShutdownImports =
+  process.env.NODE_ENV === 'test'
+    ? []
+    : [
+        GracefulShutdownModule.forRoot({
+          cleanup: async (_, signal) => {
+            console.log(`Shutting down gracefully due to signal: ${signal}`);
+            await closeConnection();
+            console.log('Database connection closed.');
+          },
+          gracefulShutdownTimeout: Number(process.env.GRACEFUL_SHUTDOWN_TIMEOUT ?? 10000),
+          keepNodeProcessAlive: true,
+        }),
+      ];
+
 @Module({
   imports: [
-    GracefulShutdownModule.forRoot({
-      cleanup: async (_, signal) => {
-        console.log(`Shutting down gracefully due to signal: ${signal}`);
-        await closeConnection();
-        console.log('Database connection closed.');
-      },
-      gracefulShutdownTimeout: Number(process.env.GRACEFUL_SHUTDOWN_TIMEOUT ?? 10000),
-      keepNodeProcessAlive: true,
-    }),
+    ...gracefulShutdownImports,
     ThrottlerModule.forRoot({
       throttlers: [
         {
